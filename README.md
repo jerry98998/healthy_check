@@ -14,7 +14,7 @@
 
 直接双击打开 `index.html`，或用浏览器访问：
 
-https://jerry98998.github.io/health-checkup/
+https://jerry98998.github.io/healthy_check/
 
 ## 说明
 
