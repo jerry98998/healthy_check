@@ -1,0 +1,1139 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>体检项目自选 · 健康体检中心</title>
+<meta name="description" content="按需勾选体检项目，实时查看总价，一键导出 PDF 清单。">
+<style>
+/* ============ 基础 ============ */
+:root{
+  --ink:#0f172a;
+  --ink-2:#1e293b;
+  --muted:#64748b;
+  --muted-2:#94a3b8;
+  --line:#e6ecf4;
+  --line-2:#eef3f9;
+  --bg:#f4f7fb;
+  --brand:#0d9488;
+  --brand-d:#0f766e;
+  --brand-l:#ccfbf1;
+  --ring:rgba(13,148,136,.18);
+  --card:#ffffff;
+  --radius:16px;
+  --shadow-s:0 1px 2px rgba(15,23,42,.04), 0 1px 3px rgba(15,23,42,.03);
+  --shadow-m:0 10px 30px -12px rgba(15,23,42,.18), 0 2px 6px rgba(15,23,42,.04);
+  --shadow-l:0 24px 60px -20px rgba(13,148,136,.35);
+  --sticky-top:132px;
+  --font:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Source Han Sans SC",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:150px}
+body{
+  margin:0;
+  font-family:var(--font);
+  color:var(--ink);
+  background:var(--bg);
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+  -webkit-tap-highlight-color:transparent;
+}
+body::before{
+  content:"";
+  position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(900px 520px at 8% -6%, rgba(20,184,166,.13), transparent 62%),
+    radial-gradient(780px 460px at 96% 4%, rgba(56,189,248,.12), transparent 60%),
+    radial-gradient(700px 460px at 50% 108%, rgba(167,139,250,.10), transparent 62%);
+}
+button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0;touch-action:manipulation}
+input{font-family:inherit}
+h1,h2,h3,p{margin:0}
+::selection{background:var(--brand-l);color:#0b3f3a}
+
+.wrap{width:min(1240px,100%);margin:0 auto;padding:0 24px}
+
+/* ============ 顶部 ============ */
+.hero{
+  position:relative;z-index:1;
+  color:#fff;
+  background:
+    radial-gradient(1200px 420px at 78% -30%, rgba(45,212,191,.45), transparent 62%),
+    radial-gradient(700px 320px at 12% 120%, rgba(14,165,233,.32), transparent 65%),
+    linear-gradient(128deg,#06302e 0%,#0b4f4a 42%,#0e6f6a 74%,#0d6b7d 100%);
+  overflow:hidden;
+}
+.hero::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:radial-gradient(rgba(255,255,255,.10) 1px, transparent 1px);
+  background-size:22px 22px;
+  mask-image:linear-gradient(to bottom, rgba(0,0,0,.55), transparent 78%);
+  -webkit-mask-image:linear-gradient(to bottom, rgba(0,0,0,.55), transparent 78%);
+}
+.hero-rings{
+  position:absolute;right:-90px;top:-120px;width:520px;height:520px;opacity:.28;pointer-events:none;
+}
+.hero-inner{position:relative;z-index:2;padding-top:34px;padding-bottom:52px}
+.brand{display:flex;align-items:center;gap:10px;font-size:13.5px;letter-spacing:.08em;color:rgba(255,255,255,.78)}
+.brand-mark{
+  width:30px;height:30px;border-radius:10px;display:grid;place-items:center;
+  background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.24);
+  backdrop-filter:blur(6px);
+}
+.brand-mark svg{width:17px;height:17px}
+.hero h1{
+  margin:18px 0 10px;
+  font-size:clamp(28px,4.4vw,40px);
+  line-height:1.15;letter-spacing:.01em;font-weight:700;
+}
+.hero h1 span{
+  background:linear-gradient(90deg,#a7f3d0,#5eead4 55%,#bae6fd);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.hero p.lead{max-width:640px;color:rgba(255,255,255,.78);font-size:15px}
+.hero-br{display:none}
+.hero-meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.pill{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:7px 13px;border-radius:999px;font-size:12.5px;
+  color:rgba(255,255,255,.9);
+  background:rgba(255,255,255,.1);
+  border:1px solid rgba(255,255,255,.18);
+  backdrop-filter:blur(8px);
+}
+.pill i{width:6px;height:6px;border-radius:50%;background:#5eead4;box-shadow:0 0 0 3px rgba(94,234,212,.18)}
+
+/* ============ 工具栏 ============ */
+.toolbar{
+  position:sticky;top:0;z-index:40;
+  background:rgba(244,247,251,.82);
+  backdrop-filter:saturate(140%) blur(14px);
+  -webkit-backdrop-filter:saturate(140%) blur(14px);
+  border-bottom:1px solid rgba(15,23,42,.06);
+}
+.toolbar-inner{padding-top:12px;padding-bottom:10px}
+.tb-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.seg{
+  display:inline-flex;padding:3px;border-radius:12px;flex:0 0 auto;
+  background:#e9eef6;border:1px solid #e1e8f2;
+}
+.seg button{
+  padding:7px 15px;border-radius:9px;font-size:13px;color:#526078;font-weight:500;
+  transition:.18s ease;white-space:nowrap;
+}
+.seg button.on{
+  background:#fff;color:var(--brand-d);font-weight:600;
+  box-shadow:0 1px 2px rgba(15,23,42,.10),0 1px 1px rgba(15,23,42,.04);
+}
+.seg button:not(.on):hover{color:var(--ink)}
+.search{
+  position:relative;display:flex;align-items:center;flex:1 1 260px;min-width:200px;max-width:420px;
+  background:#fff;border:1px solid var(--line);border-radius:12px;height:40px;
+  box-shadow:var(--shadow-s);transition:.18s;
+}
+.search:focus-within{border-color:rgba(13,148,136,.55);box-shadow:0 0 0 4px var(--ring)}
+.search svg{width:17px;height:17px;margin:0 9px 0 13px;color:#94a3b8;flex:0 0 auto}
+.search input{
+  border:0;outline:0;background:none;flex:1;font-size:13.5px;color:var(--ink);padding-right:8px;min-width:0;
+  -webkit-appearance:none;appearance:none;border-radius:0;
+}
+.search input::-webkit-search-cancel-button,.search input::-webkit-search-decoration{-webkit-appearance:none;display:none}
+.search input::placeholder{color:#a3aec0}
+.search .clear-q{
+  width:26px;height:26px;margin-right:6px;border-radius:8px;display:grid;place-items:center;color:#94a3b8;
+}
+.search .clear-q:hover{background:#f1f5f9;color:#475569}
+.reset{
+  margin-left:auto;font-size:13px;color:#5b6a80;padding:8px 12px;border-radius:10px;
+  border:1px solid transparent;transition:.18s;white-space:nowrap;
+}
+.reset:hover{background:#fff;border-color:var(--line);color:var(--ink)}
+
+.chips{
+  display:flex;gap:8px;margin-top:10px;overflow-x:auto;padding-bottom:2px;
+  scrollbar-width:none;-ms-overflow-style:none;
+}
+.chips::-webkit-scrollbar{display:none}
+.chip{
+  display:inline-flex;align-items:center;gap:7px;flex:0 0 auto;
+  padding:6px 12px;border-radius:999px;font-size:12.5px;color:#5a6a80;
+  background:rgba(255,255,255,.72);border:1px solid var(--line);
+  transition:.16s;
+}
+.chip i{width:7px;height:7px;border-radius:50%;background:var(--dot,#94a3b8)}
+.chip b{font-weight:600;color:#93a1b5;font-size:11.5px;font-variant-numeric:tabular-nums}
+.chip:hover{background:#fff;color:var(--ink);border-color:#d8e2ee}
+.chip.on{color:#0b3f3a;background:#fff;border-color:rgba(13,148,136,.45);box-shadow:0 0 0 3px var(--ring)}
+.chips.can-scroll{
+  -webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 38px),transparent 100%);
+  mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 38px),transparent 100%);
+}
+
+/* ============ 布局 ============ */
+.layout{
+  position:relative;z-index:1;
+  display:grid;grid-template-columns:minmax(0,1fr) 344px;gap:26px;
+  padding-top:26px;padding-bottom:90px;align-items:start;
+}
+.content{min-width:0}
+
+/* ============ 推荐组合 ============ */
+.presets{margin-bottom:30px}
+.sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin-bottom:14px}
+.sec-head h2{font-size:16.5px;font-weight:700;letter-spacing:.01em;display:flex;align-items:center;gap:9px}
+.sec-head h2::before{
+  content:"";width:4px;height:16px;border-radius:3px;
+  background:linear-gradient(180deg,#2dd4bf,#0d9488);
+}
+.sec-head .hint{font-size:12.5px;color:var(--muted-2)}
+.preset-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.preset{
+  position:relative;text-align:left;overflow:hidden;
+  background:var(--card);border:1px solid var(--line);border-radius:14px;
+  padding:14px 14px 13px;box-shadow:var(--shadow-s);
+  transition:transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+}
+.preset::after{
+  content:"";position:absolute;right:-30px;top:-40px;width:100px;height:100px;border-radius:50%;
+  background:radial-gradient(circle,rgba(13,148,136,.10),transparent 70%);opacity:0;transition:.25s;
+}
+.preset:hover{transform:translateY(-2px);box-shadow:var(--shadow-m);border-color:#d5e4ee}
+.preset:hover::after{opacity:1}
+.preset.on{border-color:rgba(13,148,136,.6);box-shadow:0 0 0 3px var(--ring),var(--shadow-m)}
+.preset .p-top{display:flex;align-items:center;gap:8px}
+.p-badge{
+  width:22px;height:22px;border-radius:7px;display:grid;place-items:center;
+  font-size:11px;font-weight:700;flex:0 0 auto;
+}
+.p-badge.m{background:#e0f2fe;color:#0369a1}
+.p-badge.f{background:#fce7f3;color:#be185d}
+.p-name{font-size:14px;font-weight:650;color:var(--ink-2)}
+.p-price{display:block;margin-top:9px;font-size:18px;font-weight:700;color:var(--brand-d);font-variant-numeric:tabular-nums}
+.p-meta{display:block;margin-top:2px;font-size:11.5px;color:var(--muted-2)}
+
+/* ============ 分类 ============ */
+.cat{margin-bottom:28px;scroll-margin-top:calc(var(--sticky-top) + 6px)}
+.cat-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:11px;padding:0 2px}
+.cat-title{display:flex;align-items:center;gap:9px;min-width:0}
+.cat-title h2{font-size:15.5px;font-weight:650;letter-spacing:.01em;white-space:nowrap}
+.cat-dot{width:8px;height:8px;border-radius:3px;background:var(--dot,#94a3b8);flex:0 0 auto;transform:rotate(45deg)}
+.cat-num{font-size:12px;color:var(--muted-2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.cat-all{
+  font-size:12px;color:#5b6a80;padding:5px 11px;border-radius:999px;border:1px solid var(--line);
+  background:rgba(255,255,255,.7);transition:.16s;white-space:nowrap;
+}
+.cat-all:hover{color:var(--brand-d);border-color:rgba(13,148,136,.4);background:#fff}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(226px,1fr));gap:10px;align-items:stretch}
+
+.item{
+  position:relative;display:flex;align-items:flex-start;gap:11px;min-width:0;
+  padding:12px 14px 13px;border-radius:13px;cursor:pointer;
+  background:var(--card);border:1px solid var(--line);
+  box-shadow:var(--shadow-s);
+  transition:border-color .16s, box-shadow .16s, transform .16s, background .16s;
+  -webkit-tap-highlight-color:transparent;
+}
+.item:hover{border-color:#cfdcea;box-shadow:0 4px 14px -8px rgba(15,23,42,.18);transform:translateY(-1px)}
+.item.hide{display:none}
+.item .cb{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.tick{
+  width:20px;height:20px;border-radius:50%;flex:0 0 auto;margin-top:1px;
+  border:1.5px solid #c7d3e1;background:#fff;position:relative;
+  transition:.18s ease;
+}
+.tick::after{
+  content:"";position:absolute;left:6.5px;top:3.5px;width:4.5px;height:8.5px;
+  border:solid #fff;border-width:0 1.8px 1.8px 0;transform:rotate(42deg) scale(.6);
+  opacity:0;transition:.18s ease;
+}
+.item .txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.item .hd{display:flex;align-items:center;gap:6px;min-width:0}
+.item .nm{
+  flex:0 1 auto;min-width:0;font-size:13.5px;color:var(--ink-2);line-height:1.35;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.item .tag{
+  flex:0 0 auto;align-self:center;font-size:10px;line-height:1;padding:3px 5px;border-radius:5px;
+  color:#0369a1;background:#e0f2fe;font-weight:500;white-space:nowrap;
+}
+.item .tag.f{color:#be185d;background:#fce7f3}
+.item .ds{
+  font-size:11.4px;line-height:1.5;color:#7e8ca2;
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;
+}
+.item .pr{margin-top:1px;font-size:13px;font-weight:600;color:#41506b;font-variant-numeric:tabular-nums;white-space:nowrap;transition:.16s}
+.item .pr em{font-style:normal;font-size:10.5px;font-weight:500;color:#9aa8bc;margin-right:1px}
+.item.is-on{background:linear-gradient(180deg,#f3fffc,#fff);border-color:rgba(13,148,136,.5);box-shadow:0 0 0 2.5px var(--ring)}
+.item.is-on .tick{background:linear-gradient(160deg,#14b8a6,#0d9488);border-color:transparent;box-shadow:0 2px 6px rgba(13,148,136,.35)}
+.item.is-on .tick::after{opacity:1;transform:rotate(42deg) scale(1)}
+.item.is-on .pr{color:var(--brand-d)}
+.cb:focus-visible + .tick{box-shadow:0 0 0 4px var(--ring)}
+.cb:checked + .tick{background:linear-gradient(160deg,#14b8a6,#0d9488);border-color:transparent}
+.cb:checked + .tick::after{opacity:1;transform:rotate(42deg) scale(1)}
+
+.empty-q{
+  padding:56px 20px;text-align:center;color:var(--muted-2);font-size:13.5px;
+  background:rgba(255,255,255,.6);border:1px dashed #d7e2ee;border-radius:16px;
+}
+.empty-q b{display:block;color:#6b7a90;font-size:14px;margin-bottom:6px}
+
+/* ============ 侧栏 ============ */
+.side{position:sticky;top:var(--sticky-top);z-index:2}
+.sum{
+  background:var(--card);border:1px solid var(--line);border-radius:18px;
+  box-shadow:var(--shadow-m);overflow:hidden;
+  display:flex;flex-direction:column;
+}
+.sum-head{padding:16px 18px 13px;border-bottom:1px solid var(--line-2);display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.sum-head h3{font-size:14.5px;font-weight:700;display:flex;align-items:center;gap:8px}
+.sum-head h3 span{
+  font-size:11px;font-weight:600;color:var(--brand-d);background:#e6fffa;
+  border:1px solid #c6f6ec;border-radius:999px;padding:2px 8px;font-variant-numeric:tabular-nums;
+}
+.sum-head .clear{font-size:12px;color:#8b98ab;padding:4px 8px;border-radius:8px;transition:.16s}
+.sum-head .clear:hover{color:#e11d48;background:#fff1f4}
+.sum-list{overflow:auto;max-height:336px;padding:6px 8px}
+.sum-list::-webkit-scrollbar{width:6px}
+.sum-list::-webkit-scrollbar-thumb{background:#dbe4ef;border-radius:99px}
+.sitem{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:10px;transition:background .14s}
+.sitem:hover{background:#f8fbfe}
+.sitem .dot{width:5px;height:5px;border-radius:2px;background:var(--dot,#94a3b8);flex:0 0 auto}
+.sitem .sname{flex:1;font-size:12.8px;color:#334155;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sitem .sprice{font-size:12.3px;color:#5a6a80;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sitem .rm{
+  width:20px;height:20px;border-radius:6px;display:grid;place-items:center;color:#b6c2d2;
+  opacity:0;transition:.15s;flex:0 0 auto;font-size:15px;line-height:1;
+}
+.sitem:hover .rm{opacity:1}
+.sitem .rm:hover{background:#fff1f4;color:#e11d48}
+.sum-empty{padding:34px 20px 38px;text-align:center}
+.sum-empty .ic{
+  width:52px;height:52px;margin:0 auto 12px;border-radius:16px;display:grid;place-items:center;
+  background:linear-gradient(160deg,#f0fdfa,#ecfeff);border:1px solid #d9f2ee;color:#5fb7ae;
+}
+.sum-empty .ic svg{width:24px;height:24px}
+.sum-empty p{font-size:12.8px;color:#8b98ab;line-height:1.6}
+.sum-empty p b{display:block;font-size:13.2px;color:#5a6a80;font-weight:600;margin-bottom:3px}
+.sum-foot{padding:14px 18px 17px;border-top:1px solid var(--line-2);background:linear-gradient(180deg,#fbfdff,#fff)}
+.row{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:12.5px;color:#7b8a9f;padding:3px 0}
+.row b{font-weight:600;color:#5a6a80;font-variant-numeric:tabular-nums}
+.total-row{margin-top:6px;padding-top:11px;border-top:1px dashed #e4ebf3;display:flex;align-items:baseline;justify-content:space-between}
+.total-row .lbl{font-size:13px;color:#41506b;font-weight:600}
+.total-row .amount{
+  font-size:27px;font-weight:750;letter-spacing:-.02em;color:var(--brand-d);
+  font-variant-numeric:tabular-nums;line-height:1.1;
+}
+.total-row .amount em{font-style:normal;font-size:15px;font-weight:600;margin-right:2px;color:#5fb7ae}
+.btn{
+  display:flex;align-items:center;justify-content:center;gap:8px;width:100%;
+  border-radius:12px;font-size:13.5px;font-weight:600;height:44px;transition:.18s ease;
+}
+.btn svg{width:16px;height:16px}
+.btn-primary{
+  margin-top:14px;color:#fff;
+  background:linear-gradient(135deg,#14b8a6,#0d9488 55%,#0f766e);
+  box-shadow:0 8px 20px -8px rgba(13,148,136,.85),inset 0 1px 0 rgba(255,255,255,.18);
+}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 12px 24px -8px rgba(13,148,136,.9)}
+.btn-primary:active{transform:translateY(0)}
+.btn-primary:disabled{opacity:.5;cursor:not-allowed;box-shadow:none;transform:none}
+.btn-hint{margin-top:8px;font-size:11px;color:#a0adbf;text-align:center;line-height:1.5}
+
+/* 移动端底栏 / 抽屉 */
+.mbar{display:none}
+.scrim{display:none}
+.sheet-grip{display:none}
+
+/* ============ 提示 ============ */
+.toast{
+  position:fixed;left:50%;bottom:28px;transform:translate(-50%,16px);
+  background:#0f172a;color:#fff;font-size:13px;padding:11px 18px;border-radius:12px;
+  box-shadow:0 12px 30px -8px rgba(15,23,42,.5);z-index:120;opacity:0;pointer-events:none;
+  transition:.25s ease;max-width:min(90vw,420px);text-align:center;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast b{color:#5eead4}
+
+/* ============ 打印 ============ */
+#print-root{display:none}
+@media print{
+  @page{size:A4;margin:14mm 12mm 16mm}
+  html,body{background:#fff !important}
+  body::before{display:none}
+  body>*:not(#print-root){display:none !important}
+  #print-root{display:block !important;color:#111}
+  .p-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;border-bottom:2px solid #0f766e;padding-bottom:10px;margin-bottom:14px}
+  .p-brand{font-size:11pt;letter-spacing:.14em;color:#0f766e;font-weight:700}
+  .p-title{font-size:20pt;font-weight:700;margin-top:4px;letter-spacing:.02em}
+  .p-meta{text-align:right;font-size:9.5pt;color:#444;line-height:1.7}
+  .p-meta b{color:#111}
+  table.p-table{width:100%;border-collapse:collapse;font-size:10pt}
+  .p-table thead{display:table-header-group}
+  .p-table th{
+    text-align:left;font-weight:600;font-size:9.5pt;color:#fff;background:#0f766e;
+    padding:7px 8px;border:1px solid #0f766e;
+  }
+  .p-table td{padding:6px 8px;border:1px solid #cfd8e3;vertical-align:middle}
+  .p-table tr:nth-child(even) td{background:#f6fafb}
+  .p-table .c-idx{width:34px;text-align:center;color:#666;font-variant-numeric:tabular-nums}
+  .p-table .c-cat{width:74px;font-weight:600;color:#0f766e;background:#eefbf8 !important;text-align:center}
+  .p-table .c-price{width:82px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .p-table .c-name{font-weight:500}
+  .p-sum td{border:1px solid #0f766e;background:#0f766e !important;color:#fff;font-weight:700;padding:8px}
+  .p-sum .p-sum-lbl{text-align:right;letter-spacing:.06em}
+  .p-sum .p-sum-val{text-align:right;font-size:12.5pt;font-variant-numeric:tabular-nums}
+  .p-total{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    margin-top:-1px;padding:9px 10px;color:#fff;background:#0f766e;font-weight:700;
+    font-size:10pt;letter-spacing:.04em;break-inside:avoid;
+  }
+  .p-total b{font-size:13pt;font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:0}
+  .p-note{margin-top:14px;font-size:9pt;color:#555;line-height:1.9}
+  .p-note span{color:#0f766e;font-weight:600}
+  .p-sign{margin-top:34px;display:flex;justify-content:space-between;font-size:10pt;color:#333}
+  .p-sign u{text-decoration:none;display:inline-block;width:120px;border-bottom:1px solid #999;margin-left:4px}
+  .p-foot{margin-top:10px;font-size:8pt;color:#999;text-align:center;letter-spacing:.05em}
+}
+
+/* ============ 响应式 ============ */
+@media (max-width:1080px){
+  .layout{grid-template-columns:minmax(0,1fr) 310px;gap:20px}
+  .preset-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:920px){
+  .layout{grid-template-columns:minmax(0,1fr);padding-bottom:110px}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:8px}
+  .item{padding:11px 12px;gap:9px}
+  .item .nm{font-size:12.8px}
+  .item .ds{font-size:11px;line-height:1.45;-webkit-line-clamp:3}
+  .item .pr{font-size:12.3px}
+  .hero-inner{padding-top:26px;padding-bottom:40px}
+  .hero h1{margin-top:14px}
+  .search input{font-size:16px}
+  .search input::placeholder{font-size:12.5px}
+
+  .side{
+    position:fixed;left:0;right:0;bottom:0;top:auto;z-index:80;
+    padding:0 0 env(safe-area-inset-bottom);
+    transform:translateY(102%);transition:transform .32s cubic-bezier(.32,.72,0,1);
+    will-change:transform;
+  }
+  .side.is-open{transform:translateY(0)}
+  .sum{border-radius:20px 20px 0 0;border-bottom:0;max-height:82vh;max-height:82dvh;box-shadow:0 -18px 50px -20px rgba(15,23,42,.45)}
+  .sum-list{max-height:none;flex:1;min-height:0;padding-bottom:4px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+  .sheet-grip{display:block;padding:12px 0 6px;text-align:center}
+  .sheet-grip i{display:inline-block;width:38px;height:4px;border-radius:99px;background:#dbe4ef}
+  .mbar{
+    display:flex;align-items:center;gap:12px;position:fixed;left:0;right:0;bottom:0;z-index:70;
+    padding:10px 16px calc(10px + env(safe-area-inset-bottom));
+    background:rgba(255,255,255,.94);backdrop-filter:blur(14px);
+    border-top:1px solid var(--line);box-shadow:0 -6px 24px -14px rgba(15,23,42,.35);
+  }
+  .mbar .mb-l{flex:1;min-width:0}
+  .mbar .mb-n{font-size:11px;color:#8b98ab}
+  .mbar .mb-t{font-size:19px;font-weight:750;color:var(--brand-d);font-variant-numeric:tabular-nums;line-height:1.2}
+  .mbar .mb-t em{font-style:normal;font-size:12px;font-weight:600;color:#5fb7ae;margin-right:1px}
+  .mbar .mb-btn{
+    height:40px;padding:0 18px;border-radius:11px;font-size:13.5px;font-weight:600;color:#fff;
+    background:linear-gradient(135deg,#14b8a6,#0d9488);box-shadow:0 6px 16px -8px rgba(13,148,136,.9);
+  }
+  .mbar .mb-ghost{height:40px;padding:0 12px;border-radius:11px;font-size:13px;color:#41506b;border:1px solid var(--line);background:#fff}
+  .scrim{
+    display:block;position:fixed;inset:0;z-index:75;background:rgba(15,23,42,.42);
+    opacity:0;pointer-events:none;transition:opacity .28s;backdrop-filter:blur(2px);
+  }
+  .scrim.show{opacity:1;pointer-events:auto}
+  body.locked{overflow:hidden}
+  .toast{bottom:88px}
+}
+@media (max-width:620px){
+  .wrap{padding-left:16px;padding-right:16px}
+  .tb-row{gap:8px}
+  .search{order:3;flex:1 1 100%;max-width:none}
+  .reset{margin-left:auto}
+  .preset-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .preset{padding:12px}
+  .p-price{font-size:16.5px}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .item{padding:10px 11px 11px;gap:8px}
+  .item .nm{font-size:12.4px}
+  .item .ds{font-size:10.6px;-webkit-line-clamp:4}
+  .item .pr{font-size:12px}
+  .item .tag{font-size:9.5px;padding:2px 4px}
+  .hero p.lead{font-size:13.5px}
+  .hero-meta{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .pill{font-size:11.5px;padding:6px 11px;justify-content:center}
+  .hero h1{font-size:29px;letter-spacing:0}
+  .hero-br{display:block}
+  .sec-head .hint{display:none}
+  .sec-head{align-items:center}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.001ms !important;transition-duration:.001ms !important}
+}
+@media (max-width:360px){
+  .grid{grid-template-columns:minmax(0,1fr)}
+  .item .ds{font-size:11px;-webkit-line-clamp:3}
+  .hero h1{font-size:26px}
+  .hero p.lead{font-size:12.5px}
+  .pill{font-size:10.5px;padding:6px 8px}
+  .preset-grid{gap:7px}
+  .p-price{font-size:15.5px}
+}
+</style>
+</head>
+<body>
+
+<!-- 顶部 -->
+<header class="hero">
+  <svg class="hero-rings" viewBox="0 0 400 400" fill="none" aria-hidden="true">
+    <circle cx="200" cy="200" r="70" stroke="#99f6e4" stroke-width="1"/>
+    <circle cx="200" cy="200" r="118" stroke="#99f6e4" stroke-width="1" opacity=".7"/>
+    <circle cx="200" cy="200" r="168" stroke="#a5f3fc" stroke-width="1" opacity=".45"/>
+    <circle cx="200" cy="200" r="220" stroke="#a5f3fc" stroke-width="1" opacity=".25"/>
+  </svg>
+  <div class="wrap hero-inner">
+    <div class="brand">
+      <span class="brand-mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 21s-7-4.4-7-10a4.4 4.4 0 0 1 7-3.4A4.4 4.4 0 0 1 19 11c0 5.6-7 10-7 10Z"/>
+          <path d="M8.6 12h2l1-2 1.6 4 1-2h1.8"/>
+        </svg>
+      </span>
+      健康体检中心 <span style="opacity:.45">/</span> HEALTH CHECKUP
+    </div>
+    <h1>体检项目<span>自选</span>，<br class="hero-br">明明白白消费</h1>
+    <p class="lead">自由勾选需要的检查项目，费用实时合计；确认后一键导出 PDF 清单，打印或存档都方便。</p>
+    <div class="hero-meta">
+      <span class="pill"><i></i>82 项可选项目</span>
+      <span class="pill"><i></i>10 大检查类别</span>
+      <span class="pill"><i></i>4 套推荐组合</span>
+      <span class="pill"><i></i>价格实时计算</span>
+    </div>
+  </div>
+</header>
+
+<!-- 工具栏 -->
+<div class="toolbar" id="toolbar">
+  <div class="wrap toolbar-inner">
+    <div class="tb-row">
+      <div class="seg" id="gender" role="group" aria-label="按性别筛选项目">
+        <button data-g="all" class="on">通用</button>
+        <button data-g="m">男士</button>
+        <button data-g="f">女士</button>
+      </div>
+      <label class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>
+        <input id="q" type="search" placeholder="搜索项目或说明，如「彩超」「肿瘤」" autocomplete="off" aria-label="搜索体检项目">
+        <button class="clear-q" id="clearQ" type="button" aria-label="清除搜索" hidden>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+      </label>
+      <button class="reset" id="reset" type="button">重置</button>
+    </div>
+    <div class="chips" id="chips"></div>
+  </div>
+</div>
+
+<!-- 主体 -->
+<div class="wrap layout">
+  <main class="content">
+    <section class="presets" aria-labelledby="preset-title">
+      <div class="sec-head">
+        <h2 id="preset-title">推荐组合</h2>
+        <span class="hint">一键载入，可在此基础上继续增减</span>
+      </div>
+      <div class="preset-grid" id="presetGrid"></div>
+    </section>
+
+    <div id="sections"></div>
+    <div class="empty-q" id="noResult" hidden><b>没有找到匹配的项目</b>换个关键词试试，或点击右上角「重置」</div>
+  </main>
+
+  <!-- 已选侧栏 -->
+  <aside class="side" id="sheet" aria-label="已选项目清单">
+    <div class="sum">
+      <div class="sheet-grip" id="grip"><i></i></div>
+      <div class="sum-head">
+        <h3>已选项目 <span id="cntPill">0</span></h3>
+        <button class="clear" id="clearAll" type="button">清空</button>
+      </div>
+      <div class="sum-list" id="sumList"></div>
+      <div class="sum-foot">
+        <div class="row"><span>项目数量</span><b id="rowCount">0 项</b></div>
+        <div class="row"><span>已选类别</span><b id="rowCats">—</b></div>
+        <div class="total-row">
+          <span class="lbl">合计金额</span>
+          <span class="amount" id="total" aria-live="polite"><em>¥</em>0.00</span>
+        </div>
+        <button class="btn btn-primary" id="printBtn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6"/><path d="M6 18H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8" rx="1"/></svg>
+          导出 PDF 清单
+        </button>
+        <p class="btn-hint">在弹出的打印窗口中，目标选择「另存为 PDF」即可</p>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<!-- 移动端底栏 -->
+<div class="mbar" id="mbar">
+  <div class="mb-l">
+    <div class="mb-n" id="mbCount">未选择项目</div>
+    <div class="mb-t" id="mbTotal"><em>¥</em>0.00</div>
+  </div>
+  <button class="mb-ghost" id="mbView" type="button">查看</button>
+  <button class="mb-btn" id="mbPrint" type="button">导出 PDF</button>
+</div>
+<div class="scrim" id="scrim"></div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<!-- 打印稿 -->
+<div id="print-root"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ===================== 数据（写死于页面） ===================== */
+  var RAW = [{"i":"i00","c":"基础","n":"口腔","p":6,"g":"all","pre":["m1","m2","f1","f2"],"d":"查牙齿、牙周、口腔黏膜与颞下颌关节"},{"i":"i01","c":"基础","n":"心电图","p":39,"g":"all","pre":["m1","m2","f1","f2"],"d":"记录心脏电活动，查心律不齐、心肌缺血"},{"i":"i02","c":"基础","n":"眼科","p":10,"g":"all","pre":["m1","m2","f1","f2"],"d":"查视力、眼压、眼底及外眼疾病"},{"i":"i03","c":"基础","n":"视力","p":1,"g":"all","pre":["m1","m2","f1","f2"],"d":"裸眼与矫正视力测定"},{"i":"i04","c":"基础","n":"耳鼻喉","p":6,"g":"all","pre":["m1","m2","f1","f2"],"d":"查外耳道、鼓膜、鼻腔与咽喉"},{"i":"i05","c":"基础","n":"血压脉搏","p":0,"g":"all","pre":["m1","m2","f1","f2"],"d":"测量血压与脉搏，高血压初筛"},{"i":"i06","c":"基础","n":"身高体重","p":0,"g":"all","pre":["m1","m2","f1","f2"],"d":"测身高体重并计算 BMI，评估胖瘦"},{"i":"i07","c":"基础","n":"内科","p":6,"g":"all","pre":["m1","m2","f1","f2"],"d":"问诊加心肺听诊、腹部触诊"},{"i":"i08","c":"基础","n":"外科","p":6,"g":"all","pre":["m1","m2","f1","f2"],"d":"查甲状腺、浅表淋巴结、脊柱与四肢"},{"i":"i09","c":"肿瘤指标","n":"甲胎蛋白AFP","p":32,"g":"all","pre":["m1","m2","f1","f2"],"d":"原发性肝癌首选筛查指标，肝炎、肝硬化人群应定期查"},{"i":"i10","c":"肿瘤指标","n":"癌胚抗原CEA","p":32,"g":"all","pre":["m1","m2","f1","f2"],"d":"广谱肿瘤标志物，辅助筛查结直肠、肺、胃等肿瘤"},{"i":"i11","c":"肿瘤指标","n":"CA199","p":50,"g":"all","pre":["m1","m2","f1","f2"],"d":"胰腺、胆道肿瘤相关指标，胃肠道肿瘤也可升高"},{"i":"i12","c":"肿瘤指标","n":"CA724","p":50,"g":"all","pre":[],"d":"胃癌、卵巢癌相关标志物，常与 CEA 联合检测"},{"i":"i13","c":"肿瘤指标","n":"CY211","p":50,"g":"all","pre":[],"d":"非小细胞肺癌（尤其鳞癌）的辅助筛查指标"},{"i":"i14","c":"肿瘤指标","n":"CA125","p":50,"g":"all","pre":["f1"],"d":"卵巢癌首选标志物，子宫内膜异位、盆腔炎也可升高"},{"i":"i15","c":"肿瘤指标","n":"CA153","p":50,"g":"all","pre":["f2"],"d":"乳腺癌辅助筛查与术后随访常用指标"},{"i":"i16","c":"肿瘤指标","n":"F-PSA","p":50,"g":"all","pre":["m2"],"d":"游离前列腺特异抗原，与 PSA 联合鉴别前列腺疾病"},{"i":"i17","c":"肿瘤指标","n":"CYFRA211","p":50,"g":"all","pre":["m2","f2"],"d":"细胞角蛋白19片段，肺癌（尤其鳞癌）辅助诊断"},{"i":"i18","c":"肿瘤指标","n":"PSA","p":50,"g":"all","pre":["m1","m2"],"d":"前列腺特异抗原，男性前列腺癌筛查的核心指标"},{"i":"i19","c":"肿瘤指标","n":"鳞状细胞癌抗原SCC","p":50,"g":"all","pre":["m2","f2"],"d":"宫颈、肺、头颈等鳞癌的辅助筛查与随访"},{"i":"i20","c":"肿瘤指标","n":"HE4+CA125","p":130,"g":"all","pre":["f2"],"d":"卵巢癌联合筛查，比单查 CA125 更易发现早期病变"},{"i":"i21","c":"检验","n":"血常规","p":15,"g":"all","pre":["m1","m2","f1","f2"],"d":"红细胞、白细胞、血小板，查贫血、感染、出血倾向"},{"i":"i22","c":"检验","n":"血脂六项","p":50,"g":"all","pre":["m1","m2","f1","f2"],"d":"胆固醇、甘油三酯、高低密度脂蛋白，评估动脉硬化风险"},{"i":"i23","c":"检验","n":"肝功能12","p":42,"g":"all","pre":["m1","m2","f1","f2"],"d":"转氨酶、胆红素、白蛋白等，评估肝细胞损伤与合成功能"},{"i":"i24","c":"检验","n":"肾功能3","p":17.5,"g":"all","pre":["m1","m2","f1","f2"],"d":"尿素氮、肌酐、尿酸，评估肾脏滤过与排泄功能"},{"i":"i25","c":"检验","n":"心肌酶三项","p":50,"g":"all","pre":[],"d":"肌酸激酶等，评估心肌损伤，胸闷心悸时更有意义"},{"i":"i26","c":"检验","n":"脂联素","p":50,"g":"all","pre":["m1","m2","f1","f2"],"d":"脂肪细胞分泌的激素，与胰岛素抵抗、代谢综合征相关"},{"i":"i27","c":"检验","n":"同型半胱氨酸","p":50,"g":"all","pre":["m1","m2","f1","f2"],"d":"心脑血管病的独立危险因素，偏高常需补叶酸"},{"i":"i28","c":"检验","n":"胱抑素C","p":28,"g":"all","pre":["m1","m2","f1","f2"],"d":"反映早期肾损伤，比肌酐更敏感"},{"i":"i29","c":"检验","n":"超敏C反应蛋白","p":28,"g":"all","pre":[],"d":"低度炎症指标，辅助评估心血管风险"},{"i":"i30","c":"检验","n":"甲状腺功能FT3FT4TSH","p":105,"g":"all","pre":["m1","m2","f1","f2"],"d":"查甲亢、甲减，有甲状腺结节者建议查"},{"i":"i31","c":"检验","n":"25羟维生素D","p":40,"g":"all","pre":["m1","m2","f1","f2"],"d":"评估维生素D水平，关系骨钙代谢与免疫功能"},{"i":"i32","c":"检验","n":"糖化血红蛋白","p":30,"g":"all","pre":["m1","m2","f1","f2"],"d":"反映近2~3个月平均血糖，糖尿病筛查与随访"},{"i":"i33","c":"检验","n":"胃黏膜血清","p":230,"g":"all","pre":["m1","m2","f1","f2"],"d":"胃蛋白酶原加胃泌素，筛查萎缩性胃炎与胃癌风险"},{"i":"i34","c":"检验","n":"血糖空腹","p":5,"g":"all","pre":["m1","m2","f1","f2"],"d":"空腹血糖，糖尿病最基础的一项"},{"i":"i35","c":"检验","n":"高密度脂蛋白3","p":42,"g":"all","pre":[],"d":"俗称“好胆固醇”的亚型，偏低提示心血管风险"},{"i":"i36","c":"检验","n":"血钾","p":5,"g":"all","pre":[],"d":"电解质指标，过高过低都可引起心律失常、乏力"},{"i":"i37","c":"肠胃","n":"C13","p":120,"g":"all","pre":["m2","f2"],"d":"呼气试验查幽门螺杆菌，无辐射，孕妇也可做"},{"i":"i38","c":"肠胃","n":"C14","p":80,"g":"all","pre":["m1","f1"],"d":"呼气试验查幽门螺杆菌，价格低，含微量放射性"},{"i":"i39","c":"肠胃","n":"无痛肠胃镜","p":1376,"g":"all","pre":[],"d":"麻醉下胃镜加肠镜一次完成，查息肉、溃疡与早癌"},{"i":"i40","c":"肠胃","n":"电子肠镜","p":200,"g":"all","pre":[],"d":"观察全结肠，筛查息肉、炎症与结直肠癌"},{"i":"i41","c":"肠胃","n":"普通胃镜","p":486,"g":"all","pre":[],"d":"清醒状态下查食管、胃与十二指肠"},{"i":"i42","c":"肠胃","n":"普通肠镜","p":518,"g":"all","pre":[],"d":"清醒状态下查结肠与直肠"},{"i":"i43","c":"肠胃","n":"无痛胃镜","p":1061,"g":"all","pre":[],"d":"麻醉下查食管、胃、十二指肠，舒适度高"},{"i":"i44","c":"肠胃","n":"无痛肠镜","p":1093,"g":"all","pre":[],"d":"麻醉下查结肠息肉、炎症与肿瘤"},{"i":"i45","c":"肠胃","n":"胶囊内镜","p":1900,"g":"all","pre":[],"d":"吞服胶囊摄像头，查小肠等常规内镜难到达的部位"},{"i":"i46","c":"尿便常规","n":"尿常规","p":10,"g":"all","pre":["m1","m2","f1","f2"],"d":"尿蛋白、红细胞、尿糖等，筛肾脏与泌尿系疾病"},{"i":"i47","c":"尿便常规","n":"便常规+隐血","p":15,"g":"all","pre":[],"d":"查消化道出血、寄生虫与肠道炎症"},{"i":"i48","c":"尿便常规","n":"粪便隐血定量","p":60,"g":"all","pre":["m1","m2","f1","f2"],"d":"定量测便潜血，结直肠癌筛查的首选初筛手段"},{"i":"i49","c":"尿便常规","n":"尿微量白蛋白","p":15,"g":"all","pre":[],"d":"早期肾损伤（尤其糖尿病肾病）的敏感指标"},{"i":"i50","c":"尿便常规","n":"尿五蛋白","p":105,"g":"all","pre":[],"d":"测尿中五种蛋白，判断肾小球或肾小管损伤部位"},{"i":"i51","c":"超声","n":"肝胆胰脾双肾彩超","p":95,"g":"all","pre":["m1","m2","f1","f2"],"d":"查脂肪肝、结石、囊肿与占位等腹部脏器病变"},{"i":"i52","c":"超声","n":"前列腺彩超（男）","p":95,"g":"m","pre":["m1","m2"],"d":"查前列腺增生、钙化与结节，男性专属"},{"i":"i53","c":"超声","n":"甲状腺彩超","p":95,"g":"all","pre":["m1","m2","f1","f2"],"d":"查甲状腺结节、囊肿与弥漫性病变"},{"i":"i54","c":"超声","n":"乳腺彩超（女）","p":95,"g":"f","pre":["f1","f2"],"d":"查乳腺结节、增生与肿块，女性专属"},{"i":"i55","c":"超声","n":"子宫附件彩超","p":95,"g":"f","pre":["f1","f2"],"d":"查子宫肌瘤、卵巢囊肿与内膜病变"},{"i":"i56","c":"超声","n":"阴道彩超","p":95,"g":"f","pre":[],"d":"经阴道超声，图像更清晰，查子宫卵巢细微病变"},{"i":"i57","c":"超声","n":"颈动脉彩超","p":96,"g":"all","pre":["m2","f2"],"d":"查颈动脉斑块与狭窄，评估脑卒中风险"},{"i":"i58","c":"超声","n":"椎动脉彩超","p":96,"g":"all","pre":[],"d":"查椎动脉狭窄与走行异常，评估后循环供血"},{"i":"i59","c":"超声","n":"颈部淋巴结彩超","p":95,"g":"all","pre":[],"d":"查颈部淋巴结肿大与结构异常"},{"i":"i60","c":"超声","n":"双下肢动脉彩超","p":192,"g":"all","pre":[],"d":"查下肢动脉斑块、狭窄，走远路腿痛者尤需"},{"i":"i61","c":"超声","n":"双下肢静脉彩超","p":192,"g":"all","pre":[],"d":"查下肢静脉血栓与瓣膜功能不全"},{"i":"i62","c":"超声","n":"双侧腋下淋巴结彩超","p":95,"g":"all","pre":[],"d":"查腋窝淋巴结，乳腺疾病常联合检查"},{"i":"i63","c":"超声","n":"超声心动图","p":240,"g":"all","pre":[],"d":"看心脏结构、瓣膜开闭与射血分数"},{"i":"i64","c":"功能检查","n":"动脉硬化","p":120,"g":"all","pre":["m1","m2","f1","f2"],"d":"脉搏波传导速度加踝臂指数，评估血管弹性与硬化程度"},{"i":"i65","c":"功能检查","n":"脂肪肝","p":120,"g":"all","pre":["m2","f2"],"d":"肝脏脂肪定量检测，评估脂肪肝程度"},{"i":"i66","c":"功能检查","n":"左心功能","p":55,"g":"all","pre":["m2","f2"],"d":"心功能测定，评估心脏泵血能力"},{"i":"i67","c":"功能检查","n":"高血压四项","p":120,"g":"all","pre":[],"d":"肾素、醛固酮等，查继发性高血压的病因"},{"i":"i68","c":"功能检查","n":"动态心电图","p":300,"g":"all","pre":[],"d":"24小时心电监测，捕捉阵发性心律失常与心肌缺血"},{"i":"i69","c":"功能检查","n":"QCT骨密度","p":80,"g":"all","pre":["m2","f2"],"d":"定量CT测骨密度，比超声更精确，用于诊断骨质疏松"},{"i":"i70","c":"CT","n":"胸部低剂量螺旋CT","p":210,"g":"all","pre":["m2","f2"],"d":"肺癌筛查首选，辐射剂量低于常规CT"},{"i":"i71","c":"CT","n":"胸片","p":40,"g":"all","pre":["m1","f1"],"d":"查肺部炎症、结核与心脏轮廓，价格低"},{"i":"i72","c":"核磁共振","n":"髋关节磁共振","p":460,"g":"all","pre":[],"d":"查股骨头坏死、关节积液与软骨损伤"},{"i":"i73","c":"核磁共振","n":"左膝关节磁共振","p":460,"g":"all","pre":[],"d":"查半月板、韧带与软骨损伤"},{"i":"i74","c":"核磁共振","n":"右膝关节磁共振","p":460,"g":"all","pre":[],"d":"查半月板、韧带与软骨损伤"},{"i":"i75","c":"核磁共振","n":"腰椎磁共振","p":460,"g":"all","pre":[],"d":"查椎间盘突出、椎管狭窄与神经压迫"},{"i":"i76","c":"核磁共振","n":"颈椎磁共振","p":460,"g":"all","pre":[],"d":"查椎间盘突出与脊髓受压"},{"i":"i77","c":"核磁共振","n":"脑血管成像","p":520,"g":"all","pre":[],"d":"MRA 看颅内动脉狭窄、动脉瘤，一般无需造影剂"},{"i":"i78","c":"核磁共振","n":"头颅磁共振","p":460,"g":"all","pre":[],"d":"查脑梗死、肿瘤、萎缩与脱髓鞘病变"},{"i":"i79","c":"妇科","n":"TCT液基细胞学","p":150,"g":"f","pre":["f1","f2"],"d":"宫颈癌筛查，查宫颈细胞有无异常"},{"i":"i80","c":"妇科","n":"HPV25型","p":160,"g":"f","pre":[],"d":"查25种人乳头瘤病毒分型，评估宫颈癌风险"},{"i":"i81","c":"妇科","n":"妇科","p":10,"g":"f","pre":["f1","f2"],"d":"外阴、阴道、宫颈、子宫及附件的视诊与触诊"}];
+
+  var CAT_COLOR = {
+    "基础": "#0ea5e9",
+    "肿瘤指标": "#8b5cf6",
+    "检验": "#0d9488",
+    "肠胃": "#f59e0b",
+    "尿便常规": "#06b6d4",
+    "超声": "#ec4899",
+    "功能检查": "#6366f1",
+    "CT": "#64748b",
+    "核磁共振": "#a855f7",
+    "妇科": "#f43f5e"
+  };
+  var CATS = [];
+  RAW.forEach(function (it) { if (CATS.indexOf(it.c) < 0) CATS.push(it.c); });
+
+  var PRESETS = [
+    { id: "m1", label: "男1", gender: "m" },
+    { id: "m2", label: "男2", gender: "m" },
+    { id: "f1", label: "女1", gender: "f" },
+    { id: "f2", label: "女2", gender: "f" }
+  ];
+
+  var STORE_KEY = "tj-selection-v1";
+  var state = { gender: "all", q: "", selected: {} };
+
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  };
+  var num = function (n) { return parseFloat(Number(n).toFixed(2)); };
+  var money = function (n) {
+    var v = num(n);
+    return v.toLocaleString("zh-CN", { minimumFractionDigits: Number.isInteger(v) ? 0 : 2, maximumFractionDigits: 2 });
+  };
+  var money2 = function (n) {
+    return num(n).toLocaleString("zh-CN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  };
+
+  var byId = {};
+  RAW.forEach(function (it) { byId[it.i] = it; });
+
+  /* ===================== 渲染：推荐组合 ===================== */
+  var presetEls = {};
+  (function buildPresets() {
+    var html = PRESETS.map(function (p) {
+      var items = RAW.filter(function (it) { return it.pre.indexOf(p.id) > -1; });
+      var sum = items.reduce(function (s, it) { return s + it.p; }, 0);
+      return '<button class="preset" type="button" data-p="' + p.id + '">' +
+        '<span class="p-top"><span class="p-badge ' + p.gender + '">' + (p.gender === "m" ? "男" : "女") + '</span>' +
+        '<span class="p-name">' + esc(p.label) + ' 套餐</span></span>' +
+        '<span class="p-price">¥' + money(sum) + '</span>' +
+        '<span class="p-meta">' + items.length + ' 个项目 · 点击载入</span>' +
+        '</button>';
+    }).join("");
+    $("presetGrid").innerHTML = html;
+    Array.prototype.forEach.call($("presetGrid").querySelectorAll(".preset"), function (el) {
+      presetEls[el.dataset.p] = el;
+    });
+  })();
+
+  /* ===================== 渲染：分类与项目 ===================== */
+  var itemEls = {};
+  var sectionEls = {};
+  var catCountEls = {};
+  var catAllEls = {};
+
+  (function buildSections() {
+    var box = $("sections");
+    var html = "";
+    CATS.forEach(function (cat) {
+      var items = RAW.filter(function (it) { return it.c === cat; });
+      html += '<section class="cat" id="cat-' + encodeURIComponent(cat) + '" data-cat="' + esc(cat) + '" style="--dot:' + (CAT_COLOR[cat] || "#94a3b8") + '">' +
+        '<div class="cat-head">' +
+          '<div class="cat-title"><span class="cat-dot"></span><h2>' + esc(cat) + '</h2>' +
+          '<span class="cat-num" data-num>' + items.length + ' 项</span></div>' +
+          '<button class="cat-all" type="button" data-all="' + esc(cat) + '">全选</button>' +
+        '</div><div class="grid">';
+      items.forEach(function (it) {
+        var tag = it.g === "m" ? '<span class="tag">仅男士</span>' : (it.g === "f" ? '<span class="tag f">仅女士</span>' : "");
+        var ds = it.d ? '<span class="ds">' + esc(it.d) + '</span>' : "";
+        html += '<label class="item" data-id="' + it.i + '">' +
+          '<input class="cb" type="checkbox" value="' + it.i + '">' +
+          '<span class="tick"></span>' +
+          '<span class="txt"><span class="hd"><span class="nm" title="' + esc(it.n) + '">' + esc(it.n) + '</span>' + tag + '</span>' + ds + '</span>' +
+          '<span class="pr"><em>¥</em>' + money(it.p) + '</span>' +
+          '</label>';
+      });
+      html += '</div></section>';
+    });
+    box.innerHTML = html;
+
+    Array.prototype.forEach.call(box.querySelectorAll(".item"), function (el) {
+      var id = el.dataset.id;
+      itemEls[id] = el;
+      var cb = el.querySelector(".cb");
+      cb.addEventListener("change", function () {
+        if (cb.checked) { state.selected[id] = 1; }
+        else { delete state.selected[id]; }
+        el.classList.toggle("is-on", cb.checked);
+        sync();
+      });
+    });
+
+    Array.prototype.forEach.call(box.querySelectorAll(".cat"), function (sec) {
+      var cat = sec.dataset.cat;
+      sectionEls[cat] = sec;
+      catCountEls[cat] = sec.querySelector("[data-num]");
+      catAllEls[cat] = sec.querySelector(".cat-all");
+    });
+
+    Array.prototype.forEach.call(box.querySelectorAll(".cat-all"), function (btn) {
+      btn.addEventListener("click", function () {
+        var cat = btn.dataset.all;
+        var vis = visibleItems(cat);
+        var allOn = vis.length > 0 && vis.every(function (it) { return state.selected[it.i]; });
+        vis.forEach(function (it) {
+          if (allOn) { delete state.selected[it.i]; }
+          else { state.selected[it.i] = 1; }
+        });
+        vis.forEach(function (it) {
+          var el = itemEls[it.i];
+          el.querySelector(".cb").checked = !!state.selected[it.i];
+          el.classList.toggle("is-on", !!state.selected[it.i]);
+        });
+        sync();
+      });
+    });
+  })();
+
+  /* ===================== 分类快捷导航 ===================== */
+  var chipEls = {};
+  (function buildChips() {
+    var html = CATS.map(function (cat) {
+      var n = RAW.filter(function (it) { return it.c === cat; }).length;
+      return '<button class="chip" type="button" data-cat="' + esc(cat) + '" style="--dot:' + (CAT_COLOR[cat] || "#94a3b8") + '">' +
+        '<i></i>' + esc(cat) + '<b>' + n + '</b></button>';
+    }).join("");
+    $("chips").innerHTML = html;
+    Array.prototype.forEach.call($("chips").querySelectorAll(".chip"), function (el) {
+      chipEls[el.dataset.cat] = el;
+      el.addEventListener("click", function () {
+        var sec = sectionEls[el.dataset.cat];
+        if (!sec) { return; }
+        var top = sec.getBoundingClientRect().top + window.pageYOffset - (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--sticky-top")) || 132) - 8;
+        window.scrollTo({ top: top, behavior: "smooth" });
+      });
+    });
+  })();
+
+  /* 分类条可横向滚动时，右侧渐隐提示 */
+  (function chipsFade() {
+    var box = $("chips");
+    function update() {
+      var more = box.scrollWidth - box.clientWidth - box.scrollLeft;
+      box.classList.toggle("can-scroll", more > 6 && box.scrollWidth > box.clientWidth + 6);
+    }
+    box.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    update();
+  })();
+
+  /* ===================== 过滤逻辑 ===================== */
+  function matchGender(it) {
+    return state.gender === "all" || it.g === "all" || it.g === state.gender;
+  }
+  function matchQuery(it) {
+    if (!state.q) { return true; }
+    var q = state.q.toLowerCase();
+    return it.n.toLowerCase().indexOf(q) > -1 || it.c.toLowerCase().indexOf(q) > -1 ||
+      (it.d ? it.d.toLowerCase().indexOf(q) > -1 : false);
+  }
+  function visibleItems(cat) {
+    return RAW.filter(function (it) {
+      return (!cat || it.c === cat) && matchGender(it) && matchQuery(it);
+    });
+  }
+
+  function applyFilters() {
+    var anyVisible = false;
+    CATS.forEach(function (cat) {
+      var vis = visibleItems(cat);
+      var sec = sectionEls[cat];
+      sec.hidden = vis.length === 0;
+      if (vis.length) { anyVisible = true; }
+      catCountEls[cat].textContent = vis.length + " 项";
+      chipEls[cat].hidden = vis.length === 0;
+      chipEls[cat].querySelector("b").textContent = vis.length;
+      var visIds = {};
+      vis.forEach(function (it) { visIds[it.i] = 1; });
+      RAW.forEach(function (it) {
+        if (it.c !== cat) { return; }
+        itemEls[it.i].classList.toggle("hide", !visIds[it.i]);
+      });
+      var allOn = vis.length > 0 && vis.every(function (it) { return state.selected[it.i]; });
+      catAllEls[cat].textContent = allOn ? "取消全选" : "全选";
+    });
+    $("noResult").hidden = anyVisible;
+    if (!anyVisible) {
+      Array.prototype.forEach.call(document.querySelectorAll(".cat"), function (s) { s.hidden = true; });
+    }
+  }
+
+  /* ===================== 侧栏 & 合计 ===================== */
+  var shownTotal = 0;
+  var rafTotal = 0;
+  var timerTotal = 0;
+
+  function renderList() {
+    var chosen = RAW.filter(function (it) { return state.selected[it.i]; });
+    var list = $("sumList");
+
+    if (!chosen.length) {
+      list.innerHTML = '<div class="sum-empty"><div class="ic">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' +
+        '<path d="M9 5h9a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h1"/>' +
+        '<rect x="9" y="3" width="6" height="4" rx="1"/><path d="M8.5 12.5h4M8.5 16.5h7"/></svg></div>' +
+        '<p><b>还没有选择项目</b>在左侧勾选需要的检查项目<br>或点击上方的推荐组合快速载入</p></div>';
+    } else {
+      list.innerHTML = chosen.map(function (it) {
+        return '<div class="sitem" data-id="' + it.i + '" style="--dot:' + (CAT_COLOR[it.c] || "#94a3b8") + '">' +
+          '<span class="dot"></span>' +
+          '<span class="sname" title="' + esc(it.c + " · " + it.n) + '">' + esc(it.n) + '</span>' +
+          '<span class="sprice">¥' + money(it.p) + '</span>' +
+          '<button class="rm" type="button" aria-label="移除 ' + esc(it.n) + '">×</button></div>';
+      }).join("");
+      Array.prototype.forEach.call(list.querySelectorAll(".sitem"), function (row) {
+        row.querySelector(".rm").addEventListener("click", function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          var id = row.dataset.id;
+          delete state.selected[id];
+          var el = itemEls[id];
+          el.querySelector(".cb").checked = false;
+          el.classList.remove("is-on");
+          sync();
+        });
+      });
+    }
+
+    var sum = chosen.reduce(function (s, it) { return s + it.p; }, 0);
+    $("cntPill").textContent = chosen.length;
+    $("rowCount").textContent = chosen.length + " 项";
+    var cats = [];
+    chosen.forEach(function (it) { if (cats.indexOf(it.c) < 0) { cats.push(it.c); } });
+    $("rowCats").textContent = cats.length ? cats.length + " 个" : "—";
+    $("mbCount").textContent = chosen.length ? "已选 " + chosen.length + " 项" : "未选择项目";
+    $("mbTotal").innerHTML = "<em>¥</em>" + money2(sum);
+    $("printBtn").disabled = chosen.length === 0;
+    $("mbPrint").disabled = chosen.length === 0;
+    animateTotal(sum);
+  }
+
+  function animateTotal(to) {
+    var from = shownTotal;
+    shownTotal = to;
+    clearTimeout(timerTotal);
+    // 兜底：即使 rAF 被节流（后台标签页等），也在动画时长后落定到准确金额
+    timerTotal = setTimeout(function () {
+      $("total").innerHTML = "<em>¥</em>" + money2(to);
+    }, 480);
+    if (Math.abs(from - to) < 0.005) { return; }
+    var t0 = performance.now();
+    var dur = 360;
+    cancelAnimationFrame(rafTotal);
+    function step(t) {
+      var k = (t - t0) / dur;
+      if (k < 0) { k = 0; } else if (k > 1) { k = 1; }
+      var e = 1 - Math.pow(1 - k, 3);
+      var v = from + (to - from) * e;
+      $("total").innerHTML = "<em>¥</em>" + money2(v);
+      if (k < 1) { rafTotal = requestAnimationFrame(step); }
+      else { $("total").innerHTML = "<em>¥</em>" + money2(to); }
+    }
+    rafTotal = requestAnimationFrame(step);
+  }
+
+  function syncPresetState() {
+    var ids = Object.keys(state.selected);
+    PRESETS.forEach(function (p) {
+      var presetIds = RAW.filter(function (it) { return it.pre.indexOf(p.id) > -1; }).map(function (it) { return it.i; });
+      var same = ids.length === presetIds.length && presetIds.every(function (id) { return state.selected[id]; });
+      presetEls[p.id].classList.toggle("on", same);
+    });
+  }
+
+  function sync() {
+    applyFilters();
+    renderList();
+    syncPresetState();
+    persist();
+  }
+
+  /* ===================== 持久化 ===================== */
+  var saveTimer = 0;
+  function persist() {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(function () {
+      try {
+        localStorage.setItem(STORE_KEY, JSON.stringify({ ids: Object.keys(state.selected), gender: state.gender }));
+      } catch (e) { /* 隐私模式忽略 */ }
+    }, 220);
+  }
+  function restore() {
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      if (!raw) { return; }
+      var d = JSON.parse(raw);
+      if (d && d.gender) { state.gender = d.gender; }
+      if (d && Array.isArray(d.ids)) {
+        d.ids.forEach(function (id) { if (byId[id]) { state.selected[id] = 1; } });
+      }
+    } catch (e) { /* 忽略损坏数据 */ }
+  }
+
+  /* ===================== 交互：性别 / 搜索 / 重置 ===================== */
+  var genderBtns = Array.prototype.slice.call($("gender").querySelectorAll("button"));
+  function setGender(g) {
+    state.gender = g;
+    genderBtns.forEach(function (b) { b.classList.toggle("on", b.dataset.g === g); });
+    // 切换后自动取消不适用的已选项目
+    var removed = 0;
+    Object.keys(state.selected).forEach(function (id) {
+      var it = byId[id];
+      if (it && it.g !== "all" && it.g !== g && g !== "all") {
+        delete state.selected[id];
+        itemEls[id].querySelector(".cb").checked = false;
+        itemEls[id].classList.remove("is-on");
+        removed++;
+      }
+    });
+    if (removed) { toast("已移除 " + removed + " 个不适用的项目"); }
+    sync();
+  }
+  genderBtns.forEach(function (b) {
+    b.addEventListener("click", function () { setGender(b.dataset.g); });
+  });
+
+  var qEl = $("q");
+  qEl.addEventListener("input", function () {
+    state.q = qEl.value.trim();
+    $("clearQ").hidden = !state.q;
+    sync();
+  });
+  $("clearQ").addEventListener("click", function () {
+    qEl.value = ""; state.q = ""; $("clearQ").hidden = true; qEl.focus(); sync();
+  });
+
+  $("reset").addEventListener("click", function () {
+    state.selected = {};
+    state.q = "";
+    qEl.value = "";
+    $("clearQ").hidden = true;
+    Object.keys(itemEls).forEach(function (id) {
+      itemEls[id].querySelector(".cb").checked = false;
+      itemEls[id].classList.remove("is-on");
+    });
+    genderBtns.forEach(function (b) { b.classList.toggle("on", b.dataset.g === "all"); });
+    state.gender = "all";
+    sync();
+    toast("已重置");
+  });
+
+  $("clearAll").addEventListener("click", function () {
+    if (!Object.keys(state.selected).length) { return; }
+    state.selected = {};
+    Object.keys(itemEls).forEach(function (id) {
+      itemEls[id].querySelector(".cb").checked = false;
+      itemEls[id].classList.remove("is-on");
+    });
+    sync();
+    toast("已清空已选项目");
+  });
+
+  /* ===================== 推荐组合点击 ===================== */
+  Array.prototype.forEach.call($("presetGrid").querySelectorAll(".preset"), function (btn) {
+    btn.addEventListener("click", function () {
+      var p = PRESETS.filter(function (x) { return x.id === btn.dataset.p; })[0];
+      var presetIds = RAW.filter(function (it) { return it.pre.indexOf(p.id) > -1; }).map(function (it) { return it.i; });
+      var ids = Object.keys(state.selected);
+      var same = ids.length === presetIds.length && presetIds.every(function (id) { return state.selected[id]; });
+      state.selected = {};
+      Object.keys(itemEls).forEach(function (id) {
+        itemEls[id].querySelector(".cb").checked = false;
+        itemEls[id].classList.remove("is-on");
+      });
+      if (!same) {
+        presetIds.forEach(function (id) {
+          state.selected[id] = 1;
+          itemEls[id].querySelector(".cb").checked = true;
+          itemEls[id].classList.add("is-on");
+        });
+        genderBtns.forEach(function (b) { b.classList.toggle("on", b.dataset.g === p.gender); });
+        state.gender = p.gender;
+        var sum = RAW.filter(function (it) { return it.pre.indexOf(p.id) > -1; })
+          .reduce(function (s, it) { return s + it.p; }, 0);
+        toast("已载入 <b>" + p.label + " 套餐</b> · " + presetIds.length + " 项 · ¥" + money(sum));
+      } else {
+        toast("已取消 " + p.label + " 套餐");
+      }
+      sync();
+    });
+  });
+
+  /* ===================== 打印 / 导出 PDF ===================== */
+  function buildPrint() {
+    var chosen = RAW.filter(function (it) { return state.selected[it.i]; });
+    if (!chosen.length) { toast("请先选择体检项目"); return false; }
+
+    var now = new Date();
+    var dateStr = now.getFullYear() + " 年 " + (now.getMonth() + 1) + " 月 " + now.getDate() + " 日";
+    var genderText = state.gender === "m" ? "男" : (state.gender === "f" ? "女" : "不限");
+    var total = chosen.reduce(function (s, it) { return s + it.p; }, 0);
+
+    var idx = 0;
+    var body = "";
+    CATS.forEach(function (cat) {
+      var group = chosen.filter(function (it) { return it.c === cat; });
+      if (!group.length) { return; }
+      group.forEach(function (it, k) {
+        idx++;
+        body += "<tr>";
+        body += '<td class="c-idx">' + idx + "</td>";
+        if (k === 0) {
+          body += '<td class="c-cat" rowspan="' + group.length + '">' + esc(cat) + "</td>";
+        }
+        body += '<td class="c-name">' + esc(it.n) + "</td>";
+        body += '<td class="c-price">¥ ' + money2(it.p) + "</td>";
+        body += "</tr>";
+      });
+    });
+
+    $("print-root").innerHTML =
+      '<div class="p-head">' +
+        '<div><div class="p-brand">健康体检中心 · HEALTH CHECKUP CENTER</div>' +
+        '<div class="p-title">体检项目清单</div></div>' +
+        '<div class="p-meta">生成日期：<b>' + dateStr + "</b><br>" +
+        "适用性别：<b>" + genderText + "</b>　项目数：<b>" + chosen.length + " 项</b></div>" +
+      "</div>" +
+      '<table class="p-table"><thead><tr>' +
+        "<th>#</th><th>分类</th><th>体检项目</th><th style=\"text-align:right\">价格（元）</th>" +
+      "</tr></thead><tbody>" + body + "</tbody></table>" +
+      '<div class="p-total"><span class="p-total-lbl">合计金额（' + chosen.length + ' 项）</span>' +
+      '<b>¥ ' + money2(total) + "</b></div>" +
+      '<div class="p-note">' +
+        "<p><span>说明：</span>本清单为体检人自选项目组合，实际收费以体检中心结算为准；部分项目需空腹或提前预约，请遵医嘱。</p>" +
+        "<p><span>提示：</span>打印本页后，可携带至前台办理体检登记。</p>" +
+      "</div>" +
+      '<div class="p-sign"><div>体检人签名：<u></u></div><div>日期：<u></u></div></div>' +
+      '<div class="p-foot">本清单由「体检项目自选」页面生成 · ' + dateStr + "</div>";
+    return true;
+  }
+
+  function exportPDF() {
+    if (!buildPrint()) { return; }
+    var go = function () { window.print(); };
+    if (document.fonts && document.fonts.ready) { document.fonts.ready.then(go); }
+    else { setTimeout(go, 60); }
+  }
+  $("printBtn").addEventListener("click", exportPDF);
+  $("mbPrint").addEventListener("click", exportPDF);
+
+  /* ===================== 移动端抽屉 ===================== */
+  var sheet = $("sheet");
+  var scrim = $("scrim");
+  function openSheet() {
+    sheet.classList.add("is-open");
+    scrim.classList.add("show");
+    document.body.classList.add("locked");
+  }
+  function closeSheet() {
+    sheet.classList.remove("is-open");
+    scrim.classList.remove("show");
+    document.body.classList.remove("locked");
+  }
+  $("mbView").addEventListener("click", openSheet);
+  $("grip").addEventListener("click", closeSheet);
+  scrim.addEventListener("click", closeSheet);
+  $("mbPrint").addEventListener("click", closeSheet);
+
+  /* ===================== 提示 ===================== */
+  var toastTimer = 0;
+  function toast(msg) {
+    var el = $("toast");
+    el.innerHTML = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove("show"); }, 2400);
+  }
+
+  /* ===================== 吸顶高度 & 分类高亮 ===================== */
+  function layoutMetrics() {
+    var tb = $("toolbar");
+    document.documentElement.style.setProperty("--sticky-top", (tb.offsetHeight + 20) + "px");
+  }
+  window.addEventListener("resize", layoutMetrics);
+  if (window.ResizeObserver) { new ResizeObserver(layoutMetrics).observe($("toolbar")); }
+
+  var ticking = false;
+  function highlightChip() {
+    ticking = false;
+    var line = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--sticky-top")) || 132) + 30;
+    var current = null;
+    CATS.forEach(function (cat) {
+      var sec = sectionEls[cat];
+      if (!sec || sec.hidden) { return; }
+      if (sec.getBoundingClientRect().top <= line) { current = cat; }
+    });
+    Object.keys(chipEls).forEach(function (cat) {
+      chipEls[cat].classList.toggle("on", cat === current);
+    });
+  }
+  window.addEventListener("scroll", function () {
+    if (!ticking) { ticking = true; requestAnimationFrame(highlightChip); }
+  }, { passive: true });
+
+  /* ===================== 启动 ===================== */
+  restore();
+  genderBtns.forEach(function (b) { b.classList.toggle("on", b.dataset.g === state.gender); });
+  Object.keys(state.selected).forEach(function (id) {
+    if (itemEls[id]) {
+      itemEls[id].querySelector(".cb").checked = true;
+      itemEls[id].classList.add("is-on");
+    }
+  });
+  layoutMetrics();
+  sync();
+  shownTotal = 0;
+  $("total").innerHTML = "<em>¥</em>" + money2(RAW.filter(function (it) { return state.selected[it.i]; })
+    .reduce(function (s, it) { return s + it.p; }, 0));
+  highlightChip();
+})();
+</script>
+</body>
+</html>
