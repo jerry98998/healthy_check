@@ -74,7 +74,7 @@ h1,h2,h3,p{margin:0}
 .hero-rings{
   position:absolute;right:-90px;top:-120px;width:520px;height:520px;opacity:.28;pointer-events:none;
 }
-.hero-inner{position:relative;z-index:2;padding-top:34px;padding-bottom:52px}
+.hero-inner{position:relative;z-index:2;padding-top:14px;padding-bottom:14px}
 .brand{display:flex;align-items:center;gap:10px;font-size:13.5px;letter-spacing:.08em;color:rgba(255,255,255,.78)}
 .brand-mark{
   width:30px;height:30px;border-radius:10px;display:grid;place-items:center;
@@ -463,7 +463,7 @@ h1,h2,h3,p{margin:0}
   .item .nm{font-size:12.8px}
   .item .ds{font-size:11px;line-height:1.45;-webkit-line-clamp:3}
   .item .pr{font-size:12.3px}
-  .hero-inner{padding-top:26px;padding-bottom:40px}
+  .hero-inner{padding-top:12px;padding-bottom:12px}
   .hero h1{margin-top:14px}
   .search input{font-size:16px}
   .search input::placeholder{font-size:12.5px}
@@ -566,14 +566,6 @@ h1,h2,h3,p{margin:0}
         </svg>
       </span>
       健康体检中心 <span style="opacity:.45">/</span> HEALTH CHECKUP
-    </div>
-    <h1>体检项目<span>自选</span>，<br class="hero-br">明明白白消费</h1>
-    <p class="lead">先看「基础」项目，常规体检都在这里；需要更有针对性的检查，一键切到「进阶」。自由勾选，费用实时合计，确认后导出 PDF 清单。</p>
-    <div class="hero-meta">
-      <span class="pill"><i></i>基础 <b id="pillB">92</b> 项 · 进阶 <b id="pillA">168</b> 项</span>
-      <span class="pill"><i></i>12 大检查类别</span>
-      <span class="pill"><i></i>4 套推荐组合</span>
-      <span class="pill"><i></i>价格实时计算</span>
     </div>
   </div>
 </header>
@@ -1293,8 +1285,6 @@ h1,h2,h3,p{margin:0}
 
   /* ===================== 启动 ===================== */
   restore();
-  $("pillB").textContent = N_B;
-  $("pillA").textContent = N_A;
   Array.prototype.forEach.call($("level").querySelectorAll("button"), function (b) {
     b.querySelector("b").textContent = b.dataset.l === "b" ? N_B : N_A;
   });
